@@ -1,0 +1,10 @@
+[MESSAGES CONTROL]
+disable=C0114,W0718,W1203
+
+[FORMAT]
+max-line-length=120
+
+[DESIGN]
+max-args=10
+max-positional-arguments=10
+max-locals=20

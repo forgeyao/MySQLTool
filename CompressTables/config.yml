@@ -1,0 +1,61 @@
+# 部署环境名称，例如 dev/staging/prod
+environment: dev
+
+# 单张表压缩最长等待时间（秒）
+timeout_s: 7200
+
+notification:
+  # 企业微信机器人 webhook，不通知时留空
+  webhook_url:
+  # 执行成功是否发送通知，1=发送，0=不发送
+  success: 1
+
+# 多库共用一个连接配置；如果是多实例，建议拆成独立配置执行
+database:
+  host:
+  port:
+  username:
+  password:
+  db:
+
+# 需要压缩的项目列表
+compress:
+  - sample_monthly_project
+  - sample_dailyy_project
+  - sample_yearly_project
+
+sample_monthly_project:
+  # 单库填完整库名；分库填库名前缀
+  db_pre: app_db_
+  # 单库填 1；分库填总库数
+  db_num: 10
+  # 分库策略：sequential(默认) 按编号遍历；time_mod 按月份取模定位单库
+  db_sharding: time_mod
+  tb_pre: orders_
+  # 分表格式，月表例如 %Y%m，日表例如 %Y%m%d
+  tb_format: "%Y%m"
+  # 周期：day/week/month/year
+  period: month
+  # 从多少个周期前开始执行
+  startTimeAgo: 2
+  # 连续执行多少次
+  execCount: 2
+
+sample_yearly_project:
+  db_pre: archive_db
+  db_num: 1
+  tb_pre: audit_log_
+  tb_format: "%Y"
+  period: year
+  startTimeAgo: 1
+  execCount: 1
+
+sample_dailyy_project:
+  db_pre: metrics_db_
+  db_num: 4
+  db_sharding: sequential
+  tb_pre: event_log_
+  tb_format: "%Y%m%d"
+  period: day
+  startTimeAgo: 7
+  execCount: 3
