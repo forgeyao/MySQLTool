@@ -4,6 +4,14 @@ environment: dev
 # 单张表压缩最长等待时间（秒）
 timeout_s: 7200
 
+pt_osc:
+  # pt-online-schema-change 可执行文件路径
+  binary: pt-online-schema-change
+  # 额外参数，按需启用；--execute 由脚本自动追加
+  extra_args:
+    - --nocheck-replication-filters
+    - --alter-foreign-keys-method=auto
+
 notification:
   # 企业微信机器人 webhook，不通知时留空
   webhook_url:

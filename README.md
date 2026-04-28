@@ -16,6 +16,8 @@
 pip3 install pymysql pyyaml requests
 ```
 
+并确保本机已安装 Percona Toolkit 中的 `pt-online-schema-change`。
+
 ## 目录说明
 
 ```text
@@ -105,6 +107,8 @@ python3 main.py --create \
 
 - `environment`：环境名称，仅用于通知展示
 - `timeout_s`：单张表压缩最长等待时间，单位秒
+- `pt_osc.binary`：`pt-online-schema-change` 可执行文件路径
+- `pt_osc.extra_args`：传给 `pt-online-schema-change` 的额外参数列表
 - `notification.webhook_url`：企业微信机器人 webhook，留空则不通知
 - `notification.success`：是否发送成功通知，`1` 为发送，`0` 为不发送
 - `database`：MySQL 连接信息
@@ -142,14 +146,21 @@ python3 main.py config.yml -v
 ### 注意事项
 
 - 压缩 SQL 为：
+- 压缩通过 `pt-online-schema-change` 执行，核心参数等价于：
 
-```sql
-ALTER TABLE db_name.table_name ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
+```bash
+pt-online-schema-change \
+  --alter "ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" \
+  --execute \
+  h=127.0.0.1,P=3306,u=user,p=password,D=db_name,t=table_name
 ```
 
-- 请确认目标实例、表引擎、表空间设置符合压缩要求。
-- 大表压缩耗时较长，建议先在测试环境验证。
-- 如通过代理访问 MySQL，长连接可能中断，脚本会在特定错误码下自动重连并轮询结果。
+- 脚本执行前会先检查本机是否安装 `pt-online-schema-change`。
+- 脚本会校验目标表是否为 `InnoDB`，且是否存在 `PRIMARY KEY`。
+- 每张表都会先执行一次 `--dry-run`，确认通过后再执行正式 `--execute`。
+- 请确认目标实例、表引擎、主键条件、表空间设置均满足 `pt-online-schema-change` 与压缩要求。
+- 大表压缩耗时较长，建议先在测试环境验证，并按需调整 `pt_osc.extra_args`。
+- 请预留 `pt-online-schema-change` 所需权限，例如创建触发器、创建临时表、重命名表等。
 
 ## 开源使用建议
 
