@@ -1,0 +1,9 @@
+SQL,执行时间(秒),Rows_examined,Rows_sent
+"select id, team_id from t_work_order where worker_team_id = 58753385 and status > 0 order by id desc limit 20",2,603757,20
+"select id, team_id from t_work_order where worker_team_id = 58914356 and status > 0 order by id desc limit 20",1,646741,20
+"select id from t_message where content = 'hello world' and team_id = 10001",3,1200,5
+"select id from t_message where content = 'internal note' and team_id = 20002",1,800,3
+"select point_sn from t_device_team_record where point_sn in ('A1','B2','C3') and check_time >= '2026-05-01 00:00:00' and check_time <= '2026-05-15 23:59:59'",1,6991,15
+"select point_sn from t_device_team_record where point_sn in ('X9','Y8') and check_time >= '2026-04-01 00:00:00' and check_time <= '2026-04-30 23:59:59'",2,7010,16
+"select count(1) as cnt from (select route_id from t_ins_route_statistic_202605 where team_id in (56660925,56662373) and start_time >= '2026-04-15 00:00:00' and start_time < '2026-05-15 23:59:59') as route join t_ins_route_point_statistic_202605 as point on point.route_id = route.route_id join t_inspection_item as item on item.point_id = point.point_id where item.status = 0",1,557831,1
+"select count(1) as cnt from (select route_id from t_ins_route_statistic_202604 where team_id in (57055514,56350146) and start_time >= '2026-03-15 00:00:00' and start_time < '2026-04-15 23:59:59') as route join t_ins_route_point_statistic_202604 as point on point.route_id = route.route_id join t_inspection_item as item on item.point_id = point.point_id where item.status = 0",2,451941,1

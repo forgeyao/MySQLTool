@@ -1,9 +1,10 @@
 # MySQLTool
 
-面向 MySQL 分库分表场景的脚本集合，目前包含两个工具：
+面向 MySQL 分库分表场景的脚本集合，目前包含三个工具：
 
 - `CreateAlterTables`：批量创建、修改、删除分库分表。
 - `CompressTables`：按时间规则批量压缩 InnoDB 分表。
+- `MergeSlowSQL`：归并慢 SQL CSV 中结构相同的语句并输出聚合结果。
 
 ## 环境要求
 
@@ -31,6 +32,10 @@ pip3 install pymysql pyyaml requests
 │   ├── main.py
 │   ├── message.py
 │   └── timeperiod.py
+├── MergeSlowSQL/
+│   ├── main.py
+│   ├── README.md
+│   └── test.csv
 ```
 
 ## CreateAlterTables
@@ -167,3 +172,30 @@ pt-online-schema-change \
 - 不要提交真实数据库连接信息和 webhook。
 - 先在测试环境执行，确认分库分表命名规则正确。
 - 建议对大批量变更分批执行，避免长事务或锁表影响业务。
+
+## MergeSlowSQL
+
+`MergeSlowSQL` 用于归并慢 SQL 导出文件中结构相同的语句，适合分析高频慢查询模板。
+
+### 功能
+
+- 将数字参数替换为 `?`
+- 将字符串参数替换为 `'?'`
+- 将 `IN` 参数列表统一归并为 `IN(?)`
+- 将分表名中的数字或日期后缀替换为 `?`
+- 对相同结构 SQL 统计出现次数
+- 对 `执行时间(秒)`、`Rows_examined`、`Rows_sent` 计算平均值
+- 按次数倒序输出 CSV
+
+### 运行方式
+
+```bash
+cd MergeSlowSQL
+python3 main.py test.csv
+```
+
+如需指定输出文件：
+
+```bash
+python3 main.py test.csv -o test_merged.csv
+```
